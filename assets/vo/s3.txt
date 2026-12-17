@@ -1,0 +1,1 @@
+And the page refuses to overclaim. We measured how much of appeal is actually predictable from pixels: about eight percent. So the tool never forecasts donations. It ranks the photos, and it says when two of them are too close to call. Closer than one and a half points, which is the noise we measured.

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FurGood — pick the shelter photo that gets clicked</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">FurGood<span>· free, on-device photo ranking for shelters</span></div>
+  <div class="cost">hosting $0 · inference $0 · runs in your browser</div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1 · This pet's photos</h2>
+    <p class="hint">Drop two or more shots of the same animal. Nothing is uploaded — the model
+       runs on your device, and each photo costs about a second of your own CPU.</p>
+    <div id="drop" class="drop">
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div id="dropText">Click or drop JPG/PNG · several at once</div>
+    </div>
+    <canvas id="canvas" width="224" height="224" hidden></canvas>
+  </section>
+
+  <section class="panel">
+    <h2>2 · What this tool actually measures</h2>
+    <p class="hint">A photo's absolute appeal is barely predictable from pixels — we explain
+       <strong id="r2">8%</strong> of the variance in the 1,983 photos held out of training.
+       What is predictable is <em>which of your photos is better</em>: ranking holds up under
+       re-encoding and tiny exposure changes.</p>
+    <div id="claim" class="claim">
+      <div class="claimRow"><b>Use it to</b><span>choose the cover photo out of a set, and see how the
+        pick compares with 1,983 real shelter photos.</span></div>
+      <div class="claimRow"><b>Don't use it to</b><span>forecast donations. The score is a ranking
+        signal, not a revenue model.</span></div>
+    </div>
+    <p class="hint" id="evSummary">Loading the measurements…</p>
+  </section>
+
+  <section class="panel wide" id="rankPanel">
+    <h2>3 · Which one to lead with</h2>
+    <p class="hint">Ranked best first. Two scores count as a tie when they are closer than
+       <b id="band">1.5</b> points — that is our measured noise floor for photos from one phone
+       (re-encode at q=75 and ±2% exposure move the score by sd 0.19–0.40).</p>
+    <div id="pick" class="pick">Loading the model…</div>
+    <div class="tbl"><table id="rank">
+      <thead><tr><th>#</th><th>Photo</th><th>Appeal</th><th>Percentile</th><th>vs best</th><th></th></tr></thead>
+      <tbody><tr><td colspan="6" class="muted">No photos yet.</td></tr></tbody>
+    </table></div>
+    <p class="hint" id="mixedNote" hidden></p>
+    <h3>Suggested ask for the pick</h3>
+    <div id="ask" class="ask">–</div>
+    <p class="hint" id="askNote">Tiers are simulated from public donation distributions. No payment is wired.</p>
+    <button id="card" class="cta">Download a share card</button>
+  </section>
+
+  <section class="panel wide" id="evPanel">
+    <h2>4 · What 9,912 shelter photos say about photo advice</h2>
+    <p class="hint">Every shelter is told to shoot closer, get the eyes, avoid blur. We tested
+       those twelve claims on the full Pawpularity set, and the honest answer is that almost
+       none of them matter. Effect of each flag on appeal score, with a 95% confidence interval:</p>
+    <div class="tbl"><table id="evTable">
+      <thead><tr><th>Attribute</th><th>n with</th><th>Δ appeal</th><th>95% CI</th><th>Verdict</th></tr></thead>
+      <tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+    </table></div>
+    <p class="hint" id="evNote"></p>
+  </section>
+</main>
+
+<footer>
+  Frozen MobileNetV3-Large + closed-form ridge head, trained on 7,929 PetFinder Pawpularity photos,
+  validated on 1,983 held out. Validation RMSE 20.03 against a 20.93 mean-predictor baseline.
+  Runs via ONNX Runtime Web on your own CPU: no servers, no API keys, no cost per user.
+</footer>
+
+<script src="vendor/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

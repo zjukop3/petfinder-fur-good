@@ -1,0 +1,1 @@
+We also tested the advice every shelter gets. Get the eyes. Shoot closer. Avoid blur. Across nine thousand nine hundred photos, none of those attributes moves the appeal score by more than two points. Blur, the largest, is worth minus one point nine. That is why we deleted the re-shoot advisor we had already built. It was a coin flip.

@@ -1,0 +1,1 @@
+The whole system is one static page. Twelve megabytes of ONNX in the browser. No server, no database, no API key. Hosting is the free tier. The cost per thousand users is zero dollars.

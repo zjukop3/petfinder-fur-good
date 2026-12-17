@@ -1,0 +1,12 @@
+data/
+.venv/
+/assets/video/raw/
+/assets/vo/*.wav
+/assets/vo/*.aiff
+emb_cache.npz
+emb_stats.npy
+/model_best.pt
+/model*.pt
+/model*.onnx
+__pycache__/
+*.log
