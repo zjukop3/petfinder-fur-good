@@ -26,6 +26,13 @@ GitHub Pages 的「文件夹」来源只支持 `/` 和 `/docs`，`web/` 不在�
 无 4xx/5xx、无 JS 错误。所有资源路径都是相对路径，因此 `user.github.io/repo/`
 这种项目站点可以直接跑。
 
+## 已执行结果（2026-12-17）
+
+- 站点：https://zjukop3.github.io/petfinder-fur-good/ （HTTP 200，实测可用）
+- 仓库：https://github.com/zjukop3/petfinder-fur-good
+- 首次部署踩到一个坑：`.gitignore` 里的 `data/` 会连带忽略 `web/data/`，导致
+  `evidence.json` 没进仓库、线上 404。已改成 `/data/` 锚定根目录，重新推 gh-pages 后正常。
+
 ## 部署后需人工确认
 
 1. `https://<账号>.github.io/petfinder-fur-good/` 能打开、能丢图、能出排名。

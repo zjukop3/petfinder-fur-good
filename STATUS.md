@@ -58,6 +58,30 @@
 模型 fp32 加载成功；5 张照片排序 49.1/40.9/32.9/32.6/6.9；结论条「Lead with #1，8.2 分领先」；
 证据表 12 行；JS 错误 0；390/768/1440 三档横向溢出均为 **0**。
 
+## 已上线（2026-12-17 14:20 实测）
+
+- **在线系统**：https://zjukop3.github.io/petfinder-fur-good/
+  GitHub Pages 实测：模型 fp32 加载 3.8s、5 张照片排序 49.1/40.9/32.9/32.6/6.9、
+  结论条「Lead with #1，8.2 分领先」、证据表 12 行、建议 $16 typical ≈ $50/100 访客、
+  **0 个 4xx、0 JS 错误、移动端横向溢出 0**。
+- **仓库**：https://github.com/zjukop3/petfinder-fur-good（main 存全部代码，gh-pages 只放 web/）
+- **演示视频（直链）**：https://zjukop3.github.io/petfinder-fur-good/video/furgood-demo.mp4
+- **Kaggle Writeup 草稿**：https://www.kaggle.com/competitions/petfinder-ai-fur-good/writeups/furgood-pick-the-cover-photo-that-gets-clicked
+  已填：标题 / 副标题 / 描述 1399 词（含站点+仓库+notebook 三个 URL 开头）/ 封面 1120×560 /
+  3 张截图 / 3 条 Project Links。**checklist 6/7，缺 Video**。
+
+## Video 这一项卡住的原因（需要本人一分钟）
+
+表单里 Video 的输入框 placeholder 是 **"Paste a YouTube URL"**，填非 YouTube 链接会报
+`Videos must be hosted on YouTube / Invalid URL`，不填则 checklist 停在 6/7、Submit 置灰。
+
+- 服务器 101.96.248.229 上的 youtube-pilot 凭证**已失效**：OAuth client 被禁用
+  （`{"error":"disabled_client"}`），且该机连不上 oauth2.googleapis.com。
+- 所以只能由本人把这个 mp4 传到自己的 YouTube（unlisted 即可）：
+  `competitions/petfinder-ai-fur-good/assets/video/furgood-demo.mp4`（105 秒，5.3MB）
+- 传完把链接给我，我贴进 Video 并点 Submit（约 1 分钟）；或者自己在草稿页
+  点 Edit → Video → 粘链接 → Save Draft → Submit。
+
 ## 已发布
 
 - **Kaggle Notebook（公开）**：https://www.kaggle.com/code/zjukop1/furgood-measure-first-then-build-what-survives
