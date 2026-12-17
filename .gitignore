@@ -1,10 +1,11 @@
-data/
-.venv/
+# 只忽略仓库根下的这些；web/ 里的东西必须全部进仓库（站点要上线）
+/data/
+/.venv/
 /assets/video/raw/
 /assets/vo/*.wav
 /assets/vo/*.aiff
-emb_cache.npz
-emb_stats.npy
+/emb_cache.npz
+/emb_stats.npy
 /model_best.pt
 /model*.pt
 /model*.onnx

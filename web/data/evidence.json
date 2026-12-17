@@ -1,0 +1,199 @@
+{
+ "model": {
+  "val_rmse": 20.034,
+  "baseline_rmse": 20.932,
+  "r2": 0.084,
+  "gain_pct": 4.3,
+  "n_train": 7929,
+  "n_val": 1983,
+  "n_total": 9912
+ },
+ "flags": {
+  "n_total": 9912,
+  "mean": 38.04,
+  "rows": [
+   {
+    "flag": "Blur",
+    "n": 698,
+    "mean1": 36.28,
+    "mean0": 38.17,
+    "delta": -1.89,
+    "lo": -3.48,
+    "hi": -0.31,
+    "d": -0.092,
+    "excludes_zero": true
+   },
+   {
+    "flag": "Subject Focus",
+    "n": 274,
+    "mean1": 36.84,
+    "mean0": 38.07,
+    "delta": -1.24,
+    "lo": -3.68,
+    "hi": 1.21,
+    "d": -0.06,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Info",
+    "n": 607,
+    "mean1": 37.66,
+    "mean0": 38.06,
+    "delta": -0.41,
+    "lo": -2.06,
+    "hi": 1.25,
+    "d": -0.02,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Eyes",
+    "n": 7658,
+    "mean1": 37.96,
+    "mean0": 38.29,
+    "delta": -0.33,
+    "lo": -1.33,
+    "hi": 0.67,
+    "d": -0.016,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Action",
+    "n": 99,
+    "mean1": 37.76,
+    "mean0": 38.04,
+    "delta": -0.28,
+    "lo": -4.45,
+    "hi": 3.88,
+    "d": -0.014,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Near",
+    "n": 8540,
+    "mean1": 38.05,
+    "mean0": 37.99,
+    "delta": 0.06,
+    "lo": -1.08,
+    "hi": 1.2,
+    "d": 0.003,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Occlusion",
+    "n": 1705,
+    "mean1": 38.13,
+    "mean0": 38.02,
+    "delta": 0.11,
+    "lo": -0.93,
+    "hi": 1.15,
+    "d": 0.005,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Collage",
+    "n": 492,
+    "mean1": 38.2,
+    "mean0": 38.03,
+    "delta": 0.16,
+    "lo": -1.68,
+    "hi": 2.01,
+    "d": 0.008,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Human",
+    "n": 1648,
+    "mean1": 38.22,
+    "mean0": 38.0,
+    "delta": 0.22,
+    "lo": -0.86,
+    "hi": 1.3,
+    "d": 0.011,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Face",
+    "n": 8960,
+    "mean1": 38.09,
+    "mean0": 37.53,
+    "delta": 0.56,
+    "lo": -0.87,
+    "hi": 1.99,
+    "d": 0.027,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Group",
+    "n": 1282,
+    "mean1": 38.92,
+    "mean0": 37.91,
+    "delta": 1.01,
+    "lo": -0.17,
+    "hi": 2.19,
+    "d": 0.049,
+    "excludes_zero": false
+   },
+   {
+    "flag": "Accessory",
+    "n": 672,
+    "mean1": 39.05,
+    "mean0": 37.97,
+    "delta": 1.09,
+    "lo": -0.52,
+    "hi": 2.7,
+    "d": 0.053,
+    "excludes_zero": false
+   }
+  ]
+ },
+ "stability": {
+  "n": 120,
+  "between_sd": 11.4,
+  "lo": 15.1,
+  "hi": 85.4,
+  "rows": [
+   {
+    "perturbation": "Re-encode at JPEG q=75",
+    "mean": 0.03,
+    "sd": 0.19,
+    "median_abs": 0.07,
+    "p90_abs": 0.23,
+    "spearman": 0.9997
+   },
+   {
+    "perturbation": "Re-encode at JPEG q=50",
+    "mean": -0.21,
+    "sd": 4.92,
+    "median_abs": 2.91,
+    "p90_abs": 7.97,
+    "spearman": 0.8419
+   },
+   {
+    "perturbation": "Exposure +2%",
+    "mean": 0.06,
+    "sd": 0.4,
+    "median_abs": 0.21,
+    "p90_abs": 0.5,
+    "spearman": 0.9979
+   },
+   {
+    "perturbation": "Exposure −2%",
+    "mean": -0.06,
+    "sd": 0.3,
+    "median_abs": 0.18,
+    "p90_abs": 0.47,
+    "spearman": 0.9989
+   },
+   {
+    "perturbation": "Shifted 3 px",
+    "mean": 1.61,
+    "sd": 4.27,
+    "median_abs": 2.81,
+    "p90_abs": 7.14,
+    "spearman": 0.89
+   }
+  ],
+  "tie_band_same_source": 1.5,
+  "tie_band_mixed_source": 14.0
+ }
+}
