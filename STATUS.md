@@ -70,7 +70,14 @@
   已填：标题 / 副标题 / 描述 1399 词（含站点+仓库+notebook 三个 URL 开头）/ 封面 1120×560 /
   3 张截图 / 3 条 Project Links。**checklist 6/7，缺 Video**。
 
-## Video 这一项卡住的原因（需要本人一分钟）
+## Video 这一项的经过（已解决）
+
+`youtu.be/短链` 会被 Kaggle 判 `Invalid URL`，**必须用 `https://www.youtube.com/watch?v=...` 全链**。
+另外媒体区已有内容后按钮从「Add videos or photos」变成「Add more」，
+必须点那个 P 元素才能打开对话框；Add Video 后的输入框填完用 Tab 失焦即被接受（回车也行）。
+下面留档的是当时卡住的原始记录。
+
+## Video 这一项当时卡住的原因
 
 表单里 Video 的输入框 placeholder 是 **"Paste a YouTube URL"**，填非 YouTube 链接会报
 `Videos must be hosted on YouTube / Invalid URL`，不填则 checklist 停在 6/7、Submit 置灰。
