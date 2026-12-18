@@ -9,8 +9,10 @@
 const MODEL_CANDIDATES = ["model/model.onnx", "model/model.int8.onnx"];
 
 let session = null, SIZE = 224, refDist = null, BAND = 1.5, ev = null, meta = null;
-let photos = [];          // {id,name,url,img,score,small}
+let photos = [];          // {id,name,file,group,url,img,score,small}
 let nextId = 1, scoring = false;
+let mode = "single", RMSE = 20.034;
+let autoSwitched = false;
 
 const canvas = document.getElementById("canvas");
 const $ = id => document.getElementById(id);
@@ -23,15 +25,18 @@ async function boot() {
   ]);
   meta = m; ev = e;
   if (m) { SIZE = m.size || 224; refDist = m.reference_scores || null; }
+  if (m && m.val_rmse) RMSE = m.val_rmse;
   canvas.width = SIZE; canvas.height = SIZE;
   if (e) {
     BAND = e.stability.tie_band_same_source;
     $("band").textContent = BAND.toFixed(1);
     $("r2").textContent = Math.round(e.model.r2 * 100) + "%";
+    RMSE = e.model.val_rmse || RMSE;
     renderEvidence(e);
   } else {
     $("evSummary").textContent = "Evidence file missing — run scripts/evidence.py.";
   }
+  $("rmse").textContent = RMSE.toFixed(1);
 
   ort.env.wasm.numThreads = 1;      // GitHub Pages 无 COOP/COEP，单线程最稳
   // fp32 优先：全量验证 RMSE 20.03，量化版 20.68。int8 只作低内存回退。
@@ -109,6 +114,26 @@ function percentile(dist, v) {
 }
 
 function renderRank() {
+  // 多只宠物 → 批量视图；单只 → 原有单组排序
+  const gs = groupPhotos();
+  const multi = gs.length > 1 && photos.length > 1;
+  const bar = $("modeBar");
+  if (multi) {
+    bar.hidden = false;
+    $("nGroups").textContent = gs.length;
+  } else {
+    bar.hidden = true;
+    if (mode === "batch") mode = "single";
+  }
+  $("singleView").hidden = mode === "batch";
+  $("batchView").hidden = mode !== "batch";
+  $("modeSingle").classList.toggle("on", mode !== "batch");
+  $("modeBatch").classList.toggle("on", mode === "batch");
+  if (mode === "batch") { renderBatch(gs); return; }
+  renderSingle();
+}
+
+function renderSingle() {
   const tb = document.querySelector("#rank tbody");
   if (!photos.length) {
     tb.innerHTML = `<tr><td colspan="6" class="muted">No photos yet.</td></tr>`;
@@ -174,6 +199,129 @@ function renderRank() {
 }
 
 // ---------- 建议捐赠档位（明确标注为模拟） ----------
+// ---------- 批量：一只宠物 = 一组同前缀文件 ----------
+// 约定：petID_1.jpg / petID-2.jpg / petID 3.jpg（序号 ≤24 才认为是有意分组，
+// 否则像 IMG_4821.jpg 这种相机流水号会被当成不同宠物 —— 这时请改名）。
+function groupName(fileName) {
+  const stem = fileName.replace(/\.[^.]+$/, "");
+  const m = stem.match(/^(.+?)[-_ ]v?(\d{1,2})$/);
+  if (m && +m[2] >= 1 && +m[2] <= 24) return m[1].trim() || stem;
+  return stem;
+}
+
+// 文件名是否"明确"表达了 宠物→第几张 的约定（序号 1..24）。
+// 相机流水号 IMG_4821.jpg 不算 —— 它更可能是一只宠物的连拍。
+function followsConvention(fileName) {
+  const stem = fileName.replace(/\.[^.]+$/, "");
+  const m = stem.match(/^(.+?)[-_ ]v?(\d{1,2})$/);
+  return !!(m && +m[2] >= 1 && +m[2] <= 24);
+}
+
+function groupPhotos() {
+  const m = new Map();
+  for (const p of photos) {
+    if (!m.has(p.group)) m.set(p.group, []);
+    m.get(p.group).push(p);
+  }
+  return [...m.entries()].map(([g, ps]) => {
+    const done = ps.filter(p => p.score != null).sort((a, b) => b.score - a.score);
+    const best = done[0] || null;
+    const worst = done.length > 1 ? done[done.length - 1] : null;
+    return { group: g, photos: ps, n: ps.length, best, worst,
+             spread: best && worst ? best.score - worst.score : null };
+  }).sort((a, b) => (b.spread ?? -1) - (a.spread ?? -1));
+}
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function renderBatch(gs) {
+  const tb = document.querySelector("#batchTbl tbody");
+  if (!gs.length) {
+    tb.innerHTML = `<tr><td colspan="6" class="muted">No photos yet.</td></tr>`;
+    $("batchPick").textContent = "Add photos to begin.";
+    return;
+  }
+  tb.innerHTML = gs.map(g => {
+    if (!g.best) {
+      return `<tr><td><b>${g.group}</b></td><td class="num">${g.n}</td>
+        <td colspan="3" class="muted">scoring…</td>
+        <td><span class="badge muted">wait</span></td></tr>`;
+    }
+    const s = g.best.score;
+    const pct = refDist ? percentile(refDist, s) : null;
+    const lo = refDist ? percentile(refDist, Math.max(0, s - RMSE)) : null;
+    const hi = refDist ? percentile(refDist, Math.min(100, s + RMSE)) : null;
+    let act;
+    if (g.spread == null) act = `<span class="badge muted">only one shot — add another</span>`;
+    else if (g.spread > 2 * BAND) act = `<span class="badge best">lead with the pick</span>`;
+    else if (g.spread >= BAND) act = `<span class="badge tie">pick is safe</span>`;
+    else act = `<span class="badge behind">interchangeable — needs a new angle</span>`;
+    return `<tr>
+      <td><div class="ph"><img src="${g.best.url}" alt=""><div><b>${g.group}</b>
+        <div class="sub">${g.best.file}</div></div></div></td>
+      <td class="num">${g.n}</td>
+      <td class="num strong">${s.toFixed(1)}</td>
+      <td class="num">${g.spread != null ? g.spread.toFixed(1) : "–"}</td>
+      <td class="num">${pct != null ? `${pct.toFixed(0)}% <span class="ci">(${lo.toFixed(0)}–${hi.toFixed(0)})</span>` : "–"}</td>
+      <td>${act}</td></tr>`;
+  }).join("");
+
+  const scored = gs.filter(g => g.best);
+  if (!scored.length) {
+    $("batchPick").innerHTML = `<span class="spin">Scoring…</span>`;
+    return;
+  }
+  const flat = scored.filter(g => g.spread != null && g.spread < BAND).length;
+  const real = scored.filter(g => g.spread != null && g.spread > 2 * BAND).length;
+  const mid = scored.filter(g => g.spread != null && g.spread >= BAND && g.spread <= 2 * BAND).length;
+  const single = gs.filter(g => g.n === 1).length;
+  $("batchPick").innerHTML =
+    `<b>${gs.length} pets · ${photos.length} photos.</b> For <b>${real}</b> of them choosing the
+     cover changes something (their own photos differ by more than 2× the ${BAND.toFixed(1)}-point
+     noise band)` +
+    (mid ? `, and for ${mid} the pick is safe but not decisive` : "") + "." +
+    (flat ? ` For <b>${flat}</b> every shot lands inside that band — reshuffling will not move
+     them, they need a genuinely different photo.` : "") +
+    (single ? ` ${single} pet has only one photo, so there is nothing to choose yet.` : "") +
+    ` <em>We do not rank pets against each other:</em> the ±${RMSE.toFixed(0)}-point error is far
+     larger than any gap between animals, so a cross-pet leaderboard would be noise with a rank
+     number attached.`;
+}
+
+function downloadCsv() {
+  const gs = groupPhotos();
+  const head = ["pet", "n_photos", "best_file", "best_score", "worst_score", "spread",
+                "percentile", "percentile_lo", "percentile_hi", "action"];
+  const lines = [head.join(",")];
+  for (const g of gs) {
+    if (!g.best) continue;
+    const s = g.best.score;
+    const pct = refDist ? percentile(refDist, s) : null;
+    const lo = refDist ? percentile(refDist, Math.max(0, s - RMSE)) : null;
+    const hi = refDist ? percentile(refDist, Math.min(100, s + RMSE)) : null;
+    const action = g.spread == null ? "add a second photo"
+      : g.spread > 2 * BAND ? "lead with the pick"
+      : g.spread >= BAND ? "pick is safe"
+      : "interchangeable - needs a new angle";
+    lines.push([g.group, g.n, g.best.file, s.toFixed(2),
+                g.worst ? g.worst.score.toFixed(2) : "",
+                g.spread != null ? g.spread.toFixed(2) : "",
+                pct != null ? pct.toFixed(0) : "",
+                lo != null ? lo.toFixed(0) : "",
+                hi != null ? hi.toFixed(0) : "",
+                action].map(csvCell).join(","));
+  }
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "furgood-batch.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 function renderAsk(v) {
   const conv = 0.012 + (v / 100) * 0.038;
   const avg = 8 + (v / 100) * 17;
@@ -246,7 +394,13 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const f of files) {
       const img = await loadImage(f);
       photos.push({ id: nextId++, name: f.name.replace(/\.[^.]+$/, "").slice(0, 28),
+                    file: f.name, group: groupName(f.name), conv: followsConvention(f.name),
                     url: img.src, img, score: null });
+    }
+    // 只有多数文件遵循命名约定时才自动切批量；否则保持单只视图，让用户自己选
+    const convShare = photos.filter(p => p.conv).length / photos.length;
+    if (!autoSwitched && groupPhotos().length > 1 && convShare >= 0.5) {
+      mode = "batch"; autoSwitched = true;
     }
     $("dropText").textContent = `${photos.length} photo${photos.length > 1 ? "s" : ""} loaded · click to add more`;
     renderRank();
@@ -262,4 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   file.addEventListener("change", e => addFiles(e.target.files));
   $("card").addEventListener("click", makeCard);
+  $("csv").addEventListener("click", downloadCsv);
+  $("modeSingle").addEventListener("click", () => { mode = "single"; renderRank(); });
+  $("modeBatch").addEventListener("click", () => { mode = "batch"; renderRank(); });
 });
