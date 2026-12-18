@@ -57,6 +57,45 @@ second, on their own device, and the list comes back ranked:
 Everything runs through ONNX Runtime Web on the visitor's CPU. There is no server, no
 database, no API key, and no photo ever leaves the device.
 
+### Batch mode: no shelter has one animal
+
+A volunteer does not have one dog. A real intake is 20–200 animals with three to eight
+frames each, so a one-pet-at-a-time tool forces 200 separate sessions. Name the files
+`petID_1.jpg`, `petID_2.jpg` … and drop the whole batch: the page groups them, picks each
+animal's best frame, and exports the result as CSV
+(`pet, n_photos, best_file, best_score, worst_score, spread, percentile, percentile_lo,
+percentile_hi, action`).
+
+The design question is what *not* to compute. The obvious batch output is a leaderboard of
+animals. We refuse it: with RMSE 20.03, the model's error is an order of magnitude larger
+than any plausible difference between two pets' appeal, so a ranked list of animals would
+be noise carrying a rank number — and a shelter would act on it. What survives the same
+error budget is the *within-pet* comparison, which is exactly the measurement that held up
+in the first place (ρ = 0.9997 under re-encoding).
+
+So batch mode reports, per animal, the spread between its own photos against the
+1.5-point noise band:
+
+| spread | verdict | what the volunteer does |
+|---|---|---|
+| > 3.0 | lead with the pick | change the cover — the gap is real |
+| 1.5–3.0 | pick is safe | change it, but do not agonise |
+| < 1.5 | interchangeable | reshuffling is pointless; a new angle is the only lever |
+| — (one photo) | only one shot | nothing to choose yet |
+
+Percentiles are printed as the interval the ±20-point error implies (`69% (19–88)`), never
+as a point estimate, because a point estimate on this target is the exact overclaim the
+rest of this entry argues against. Files that do not follow the naming convention
+(`IMG_4821.jpg`, a phone dump) are not guessed at: they stay in the single-pet view, which
+is the flow the video shows.
+
+Measured on the bundled example set (`samples/`, one click from the page): three genuinely
+different frames of one animal spread 22.3 points → "lead with the pick"; three
+near-identical frames (brightness ±4 %) spread 1.0 point → "interchangeable", inside the
+band; a single frame → "only one shot". The middle case is the same signal as the
+stability study, reproduced live in the UI: if the photos are the same photo, the tool says
+so instead of inventing a winner.
+
 ## The modelling
 
 | Model | Val RMSE (1,983 held out) | vs mean baseline |

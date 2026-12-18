@@ -419,4 +419,19 @@ document.addEventListener("DOMContentLoaded", () => {
   $("csv").addEventListener("click", downloadCsv);
   $("modeSingle").addEventListener("click", () => { mode = "single"; renderRank(); });
   $("modeBatch").addEventListener("click", () => { mode = "batch"; renderRank(); });
+
+  // 评审手边没有 9 张宠物照 —— 给一组现成的，点一下就能看到批量模式
+  $("demo").addEventListener("click", async () => {
+    const names = ["daisy_1.jpg", "daisy_2.jpg", "daisy_3.jpg",
+                   "milo_1.jpg", "milo_2.jpg", "milo_3.jpg", "rex_1.jpg"];
+    const files = [];
+    for (const n of names) {
+      try {
+        const r = await fetch("samples/" + n);
+        if (!r.ok) continue;
+        files.push(new File([await r.blob()], n, { type: "image/jpeg" }));
+      } catch (err) { /* 离线打开时没有 samples/，忽略 */ }
+    }
+    if (files.length) addFiles(files);
+  });
 });
