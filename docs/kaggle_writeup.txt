@@ -16,7 +16,7 @@ THE PROBLEM WE PICKED
 
 PetFinder.my lists 230,000 animals and has placed 89,000. The bottleneck is no longer reach: a listing is one photo and one paragraph, and the photo is what a scroller decides on. Shelters still pick cover images by arguing in a group chat, because every tool that claims to help wants a credit card, a server, or an upload of a foster cat to somebody's cloud.
 
-So we built the smallest thing that helps: a page that ranks a shelter's photos of one animal and tells them which to lead with. No login, no upload, no cost.
+So we built the smallest thing that helps: a page that ranks a shelter's photos and says which to lead with. No login, no upload, no cost.
 
 
 WE MEASURED BEFORE WE BUILT
@@ -42,7 +42,9 @@ A recommendation with a stated confidence rule. Two photos count as a tie unless
 
 A suggested ask for the pick, and a downloadable share card. The donation figure is modelled from published shelter ranges and is labelled as simulated on the page; no payment is wired.
 
-A fourth panel puts the measurements themselves in front of the shelter: the twelve attributes, their effect sizes and confidence intervals, and the verdict that almost none of them matter.
+A fourth panel puts the measurements themselves in front of the shelter: the twelve attributes, their effect sizes and intervals, and the verdict that almost none matter.
+
+Batch mode, because no shelter has one animal. Name files petID_1.jpg and drop 200 animals at once: the page groups them, picks each animal's best shot, and exports the result as CSV. It deliberately does not rank animals against each other, since a 20-point error is far larger than any real difference between two pets. What it reports per animal is how far apart that animal's own photos are. Three shots inside the 1.5-point band means swapping the cover cannot help, so the volunteer is sent to shoot a new angle instead. Percentiles print as the interval the error implies, not a point.
 
 Everything runs through ONNX Runtime Web on the visitor's CPU. There is no server, no database, no API key, and no photo ever leaves the device.
 

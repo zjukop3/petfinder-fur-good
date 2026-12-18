@@ -41,19 +41,46 @@
 
   <section class="panel wide" id="rankPanel">
     <h2>3 · Which one to lead with</h2>
-    <p class="hint">Ranked best first. Two scores count as a tie when they are closer than
-       <b id="band">1.5</b> points — that is our measured noise floor for photos from one phone
-       (re-encode at q=75 and ±2% exposure move the score by sd 0.19–0.40).</p>
-    <div id="pick" class="pick">Loading the model…</div>
-    <div class="tbl"><table id="rank">
-      <thead><tr><th>#</th><th>Photo</th><th>Appeal</th><th>Percentile</th><th>vs best</th><th></th></tr></thead>
-      <tbody><tr><td colspan="6" class="muted">No photos yet.</td></tr></tbody>
-    </table></div>
-    <p class="hint" id="mixedNote" hidden></p>
-    <h3>Suggested ask for the pick</h3>
-    <div id="ask" class="ask">–</div>
-    <p class="hint" id="askNote">Tiers are simulated from public donation distributions. No payment is wired.</p>
-    <button id="card" class="cta">Download a share card</button>
+    <div id="modeBar" class="modeBar" hidden>
+      <span>Those files look like <b id="nGroups">2</b> different pets.</span>
+      <div class="segbtns">
+        <button class="seg" id="modeSingle">One pet · rank its photos</button>
+        <button class="seg on" id="modeBatch">Batch · rank every pet</button>
+      </div>
+    </div>
+
+    <div id="singleView">
+      <p class="hint">Ranked best first. Two scores count as a tie when they are closer than
+         <b id="band">1.5</b> points — that is our measured noise floor for photos from one phone
+         (re-encode at q=75 and ±2% exposure move the score by sd 0.19–0.40).</p>
+      <div id="pick" class="pick">Loading the model…</div>
+      <div class="tbl"><table id="rank">
+        <thead><tr><th>#</th><th>Photo</th><th>Appeal</th><th>Percentile</th><th>vs best</th><th></th></tr></thead>
+        <tbody><tr><td colspan="6" class="muted">No photos yet.</td></tr></tbody>
+      </table></div>
+      <p class="hint" id="mixedNote" hidden></p>
+      <h3>Suggested ask for the pick</h3>
+      <div id="ask" class="ask">–</div>
+      <p class="hint" id="askNote">Tiers are simulated from public donation distributions. No payment is wired.</p>
+      <button id="card" class="cta">Download a share card</button>
+    </div>
+
+    <div id="batchView" hidden>
+      <p class="hint">Grouped from the file names (<code>petID_1.jpg</code>, <code>petID_2.jpg</code>).
+         For each pet we show its best shot and <em>how far apart its own photos are</em> — that gap is
+         the part we can measure reliably. Percentiles carry the model's ±<b id="rmse">20.0</b>-point
+         error as an interval, so read the range, not the point.</p>
+      <div id="batchPick" class="pick">–</div>
+      <div class="tbl"><table id="batchTbl">
+        <thead><tr><th>Pet</th><th>Photos</th><th>Best shot</th><th>Spread</th>
+          <th>Percentile (95% range)</th><th>What to do</th></tr></thead>
+        <tbody><tr><td colspan="6" class="muted">No photos yet.</td></tr></tbody>
+      </table></div>
+      <p class="hint">Sorted by spread: pets at the top are the ones where choosing a cover actually
+         changes something. Pets at the bottom have interchangeable photos — a new angle is the only
+         lever left.</p>
+      <button id="csv" class="cta ghost">Download the batch as CSV</button>
+    </div>
   </section>
 
   <section class="panel wide" id="evPanel">
